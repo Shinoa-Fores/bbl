@@ -31,13 +31,8 @@ get_data_if_exists() {
     done)
     [ -n "$existing_items" ] && get_data $existing_items
 }
-get_aliases() {
-    aliases="$1.aliases"
-    case "$1" in drb|grb|heb|kjv|knx|njb|nwt|rsv|vul) aliases="bibles.aliases $aliases";; esac
-    echo "$aliases"
-}
 get_reading() {
-    get_data_if_exists $(get_aliases "$1") "$1.tsv"
+    get_data_if_exists "$1.tsv"
 }
 get_ref() {
     # Thank you, StackExchange. This will cause $PAGER to give the same exit code
@@ -49,9 +44,7 @@ get_ref() {
 }
 list_books() {
     reading="$(echo "${BIBLE}" | cut -d " " -f 1)"
-    for f in "$reading.tsv" $(get_aliases "$reading"); do
-        get_data_if_exists "$f" 2>/dev/null | awk -v cmd=list "$(get_awk)"
-    done | ${PAGER}
+    get_data_if_exists "$reading.tsv" 2>/dev/null | awk -v cmd=list "$(get_awk)" | ${PAGER}
     exit
 }
 list_readings() {
@@ -104,8 +97,6 @@ show_help() {
     echo
     echo "  Reference types:"
     echo "  NOTE: The colon between book and chapter is required for Hebrew, optional for everything else."
-    echo " <Book> can refer either to the name of a book, or an alias referring to a list of books."
-    echo " Specify the -l flag to get list of both books and aliases"
     echo " References for Hebrew must be in Hebrew; for all else, must be in English."
     echo "      *"
     echo "          Every book"

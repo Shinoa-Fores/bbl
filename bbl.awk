@@ -7,7 +7,6 @@ BEGIN {
 	#  $6 Verse
 	FS = "\t"
 
-    header_ended = 0
     outputted_records = 0
 	MAX_WIDTH = envint("KJV_MAX_WIDTH", 80, 8, 80)
     NO_LINE_WRAP = envbool("KJV_NOLINEWRAP")
@@ -327,17 +326,6 @@ function printverse(verse, word_count, characters_printed,     i) {
     }
 }
 
-function process_alias(alias, aliasabbr, book_names,      arr, i) {
-    if (hasbook(alias, aliasabbr)) {
-        delete p["book", cleanbook(alias)]
-        delete p["book", cleanbook(aliasabbr)]
-        split(book_names, arr, ",")
-        for(i in arr) {
-            p["book", cleanbook(arr[i])] = 1
-        }
-    }
-}
-
 function processline() {
     newbook = (last_book_printed != $2)
 	if (newbook) {
@@ -384,16 +372,6 @@ function processline() {
 	outputted_records++
 }
 
-
-cmd == "ref" && !header_ended {
-    if (/^#/) {
-        header_ended = 1
-        next
-    } else {
-        process_alias($1, $2, $3)
-        next
-    }
-}
 
 /^#/ && cmd == "ref" {
     long_title[$3] = $4
